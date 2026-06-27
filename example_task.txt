@@ -1,0 +1,15 @@
+# PDFCLI 批处理脚本示例
+# 每行一个操作命令（不含pdfcli前缀）
+# 从上到下依次执行
+
+# 裁剪底部1cm
+crop-bottom --length 1cm
+
+# 顺时针旋转90度
+rotate-cw
+
+# 添加文字水印
+watermark-text --text "内部文档" --opacity 0.3 --angle 45
+
+# 压缩
+compress --quality medium
