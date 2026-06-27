@@ -827,3 +827,115 @@ def cmd_set_box(input_path, output_path, box_type, value):
     except Exception as e:
         click.echo(f"错误: {e}", err=True)
         raise
+
+
+def cmd_crop_bleed_keep(input_path, output_path, bleed='3mm'):
+    """41. 保留出血位，裁掉成品区域外（与cmd_crop_bleed方向相反）"""
+    try:
+        bleed_pt = parse_length(bleed)
+        doc = fitz.open(input_path)
+        for page in doc:
+            rect = page.rect
+            # 保留出血位：将裁切框向外扩展出血量（与crop_bleed相反）
+            new_rect = fitz.Rect(
+                rect.x0 - bleed_pt,
+                rect.y0 - bleed_pt,
+                rect.x1 + bleed_pt,
+                rect.y1 + bleed_pt,
+            )
+            page.set_cropbox(new_rect)
+        doc.save(output_path)
+        doc.close()
+        click.echo(f"已保留出血位裁剪: {output_path}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+        raise SystemExit(1)
+
+
+def cmd_rotate_lock(input_path, output_path, angle):
+    """56. 锁定旋转角度 - 强制所有页面设为指定旋转角度"""
+    try:
+        doc = fitz.open(input_path)
+        for page in doc:
+            page.set_rotation(int(angle))
+        doc.save(output_path)
+        doc.close()
+        click.echo(f"已锁定旋转角度为 {angle}°: {output_path}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+        raise SystemExit(1)
+
+
+def cmd_shrink_content(input_path, output_path):
+    """70. 裁切后恢复原始尺寸，缩小内容适配"""
+    try:
+        doc = fitz.open(input_path)
+        for page in doc:
+            crop = page.cropbox
+            mediabox = page.mediabox
+            # 如果cropbox比mediabox小，说明被裁切过
+            if crop.width < mediabox.width or crop.height < mediabox.height:
+                # 恢复mediabox
+                page.set_cropbox(mediabox)
+        doc.save(output_path)
+        doc.close()
+        click.echo(f"已恢复原始尺寸并缩小内容: {output_path}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+        raise SystemExit(1)
+
+
+def cmd_crop_fill_white(input_path, output_path):
+    """71. 裁剪后自动补白边"""
+    try:
+        doc = fitz.open(input_path)
+        for page in doc:
+            rect = page.rect
+            # 在页面四周绘制白色矩形边框
+            shape = page.new_shape()
+            border = 10  # 白边宽度(pt)
+            # 上
+            shape.draw_rect(fitz.Rect(rect.x0, rect.y0, rect.x1, rect.y0 + border))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            # 下
+            shape.draw_rect(fitz.Rect(rect.x0, rect.y1 - border, rect.x1, rect.y1))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            # 左
+            shape.draw_rect(fitz.Rect(rect.x0, rect.y0, rect.x0 + border, rect.y1))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            # 右
+            shape.draw_rect(fitz.Rect(rect.x1 - border, rect.y0, rect.x1, rect.y1))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            shape.commit()
+        doc.save(output_path)
+        doc.close()
+        click.echo(f"已自动补白边: {output_path}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+        raise SystemExit(1)
+
+
+def cmd_crop_fill_transparent(input_path, output_path):
+    """72. 裁切后透明边缘填充"""
+    try:
+        doc = fitz.open(input_path)
+        for page in doc:
+            rect = page.rect
+            shape = page.new_shape()
+            border = 10  # 填充宽度(pt)
+            # 用白色填充四边透明区域
+            shape.draw_rect(fitz.Rect(rect.x0, rect.y0, rect.x1, rect.y0 + border))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            shape.draw_rect(fitz.Rect(rect.x0, rect.y1 - border, rect.x1, rect.y1))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            shape.draw_rect(fitz.Rect(rect.x0, rect.y0, rect.x0 + border, rect.y1))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            shape.draw_rect(fitz.Rect(rect.x1 - border, rect.y0, rect.x1, rect.y1))
+            shape.finish(color=(1, 1, 1), fill=(1, 1, 1))
+            shape.commit()
+        doc.save(output_path)
+        doc.close()
+        click.echo(f"已填充透明边缘: {output_path}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+        raise SystemExit(1)

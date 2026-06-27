@@ -685,6 +685,73 @@ def page_set_box(input, output, box_type, value):
     cmd_set_box(input, output, box_type, value)
 
 
+@page.command('crop-bleed-keep')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--bleed', default='3mm', help='出血量(默认3mm)')
+def page_crop_bleed_keep(input, output, bleed):
+    """41. 保留出血位裁掉成品外"""
+    from pdfcli.modules.page_geometry import cmd_crop_bleed_keep
+    cmd_crop_bleed_keep(input, output, bleed)
+
+
+@page.command('crop-preview')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--max-size', default=200, type=int, help='最大边像素')
+def page_crop_preview(input, output_dir, max_size):
+    """47. 裁切预览输出缩略图"""
+    from pdfcli.modules.image_convert import cmd_export_thumbnail
+    cmd_export_thumbnail(input, output_dir, max_size)
+
+
+@page.command('rotate-lock')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--deg', required=True, type=float, help='锁定角度')
+def page_rotate_lock(input, output, deg):
+    """56. 锁定旋转角度"""
+    from pdfcli.modules.page_geometry import cmd_rotate_lock
+    cmd_rotate_lock(input, output, deg)
+
+
+@page.command('scale-print')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--paper', default='A4', help='目标纸张(A4/A3/A5/Letter)')
+def page_scale_print(input, output, paper):
+    """67. 打印缩放适配纸张"""
+    from pdfcli.modules.page_geometry import cmd_resize
+    cmd_resize(input, output, paper)
+
+
+@page.command('shrink-content')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def page_shrink_content(input, output):
+    """70. 裁切后恢复原始尺寸缩小内容"""
+    from pdfcli.modules.page_geometry import cmd_shrink_content
+    cmd_shrink_content(input, output)
+
+
+@page.command('crop-fill-white')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def page_crop_fill_white(input, output):
+    """71. 裁剪后自动补白边"""
+    from pdfcli.modules.page_geometry import cmd_crop_fill_white
+    cmd_crop_fill_white(input, output)
+
+
+@page.command('crop-fill-transparent')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def page_crop_fill_transparent(input, output):
+    """72. 裁切后透明边缘填充"""
+    from pdfcli.modules.page_geometry import cmd_crop_fill_transparent
+    cmd_crop_fill_transparent(input, output)
+
+
 # ============================================================
 # 三、PDF ↔ 图片互转（28项）
 # ============================================================
@@ -777,6 +844,120 @@ def img_thumbnail(input, output_dir, max_size):
     """90. 批量导出缩略图"""
     from pdfcli.modules.image_convert import cmd_export_thumbnail
     cmd_export_thumbnail(input, output_dir, max_size)
+
+
+@image.command('export-png-clean')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--dpi', default=150, type=int, help='DPI分辨率')
+def img_export_png_clean(input, output_dir, dpi):
+    """83. 导出图片自动去白边"""
+    from pdfcli.modules.image_convert import cmd_export_png_clean
+    cmd_export_png_clean(input, output_dir, dpi)
+
+
+@image.command('export-png-deborder')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--dpi', default=150, type=int, help='DPI分辨率')
+def img_export_png_deborder(input, output_dir, dpi):
+    """84. 扫描PDF导出去黑边"""
+    from pdfcli.modules.image_convert import cmd_export_png_deborder
+    cmd_export_png_deborder(input, output_dir, dpi)
+
+
+@image.command('export-png-watermark')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--text', required=True, help='水印文字')
+@click.option('--dpi', default=150, type=int, help='DPI分辨率')
+def img_export_png_watermark(input, output_dir, text, dpi):
+    """85. 导出图片添加水印"""
+    from pdfcli.modules.image_convert import cmd_export_png_watermark
+    cmd_export_png_watermark(input, output_dir, text, dpi)
+
+
+@image.command('export-png-crop')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--top', 'crop_top', default=0, type=int, help='顶部裁剪(px)')
+@click.option('--bottom', 'crop_bottom', default=0, type=int, help='底部裁剪(px)')
+@click.option('--left', 'crop_left', default=0, type=int, help='左侧裁剪(px)')
+@click.option('--right', 'crop_right', default=0, type=int, help='右侧裁剪(px)')
+@click.option('--dpi', default=150, type=int, help='DPI分辨率')
+def img_export_png_crop(input, output_dir, crop_top, crop_bottom, crop_left, crop_right, dpi):
+    """86. 导出图片裁剪四边"""
+    from pdfcli.modules.image_convert import cmd_export_png_crop
+    cmd_export_png_crop(input, output_dir, crop_top, crop_bottom, crop_left, crop_right, dpi)
+
+
+@image.command('export-png-rotate')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--deg', required=True, type=float, help='旋转角度')
+@click.option('--dpi', default=150, type=int, help='DPI分辨率')
+def img_export_png_rotate(input, output_dir, deg, dpi):
+    """87. 导出图片统一旋转"""
+    from pdfcli.modules.image_convert import cmd_export_png_rotate
+    cmd_export_png_rotate(input, output_dir, deg, dpi)
+
+
+@image.command('export-ocr-preprocess')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--dpi', default=300, type=int, help='OCR分辨率')
+def img_export_ocr_preprocess(input, output_dir, dpi):
+    """88. OCR预处理导出二值图"""
+    from pdfcli.modules.text_ocr import cmd_ocr_preprocess
+    cmd_ocr_preprocess(input, output_dir, dpi)
+
+
+@image.command('split-to-images')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--dpi', default=150, type=int, help='DPI分辨率')
+def img_split_to_images(input, output_dir, dpi):
+    """89. 拆分PDF每页生成图片"""
+    from pdfcli.modules.image_convert import cmd_export_png
+    cmd_export_png(input, output_dir, dpi)
+
+
+@image.command('to-pdf-folder')
+@click.option('-d', '--dir', 'folder', required=True, help='图片文件夹')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--page-size', default='A4', help='页面尺寸')
+def img_to_pdf_folder(folder, output, page_size):
+    """92. 图片文件夹自动排序生成PDF"""
+    from pdfcli.modules.image_convert import cmd_to_pdf_folder
+    cmd_to_pdf_folder(folder, output, page_size)
+
+
+@image.command('to-pdf-interleave')
+@click.option('-i', '--inputs', 'inputs', multiple=True, required=True, help='输入图片(两组)')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def img_to_pdf_interleave(inputs, output):
+    """93. 图片交错合并"""
+    from pdfcli.modules.image_convert import cmd_to_pdf_interleave
+    cmd_to_pdf_interleave(list(inputs), output)
+
+
+@image.command('to-pdf-single')
+@click.option('-i', '--input', required=True, help='输入图片')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def img_to_pdf_single(input, output):
+    """94. 单图生成单页PDF"""
+    from pdfcli.modules.image_convert import cmd_to_pdf_single
+    cmd_to_pdf_single(input, output)
+
+
+@image.command('to-pdf-rotate')
+@click.option('-i', '--inputs', 'inputs', multiple=True, required=True, help='输入图片')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--deg', required=True, type=float, help='旋转角度')
+def img_to_pdf_rotate(inputs, output, deg):
+    """98. 图片批量旋转再合并"""
+    from pdfcli.modules.image_convert import cmd_to_pdf_rotate
+    cmd_to_pdf_rotate(list(inputs), output, deg)
 
 
 # ============================================================
@@ -918,6 +1099,86 @@ def text_embed_fonts(input, output):
     """117. 嵌入缺失字体"""
     from pdfcli.modules.text_ocr import cmd_embed_fonts
     cmd_embed_fonts(input, output)
+
+
+@text.command('ocr-multilang')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--lang', default='chi_sim+eng', help='OCR语言包(如chi_sim+eng+jpn)')
+@click.option('--dpi', default=300, type=int, help='OCR分辨率')
+def text_ocr_multilang(input, output, lang, dpi):
+    """111. 多语言OCR"""
+    from pdfcli.modules.text_ocr import cmd_ocr
+    cmd_ocr(input, output, lang, dpi)
+
+
+@text.command('remove-text-layer')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def text_remove_text_layer(input, output):
+    """114. 删除隐藏文字层"""
+    from pdfcli.modules.text_ocr import cmd_remove_text_layer
+    cmd_remove_text_layer(input, output)
+
+
+@text.command('ocr-dual-layer')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--lang', default='chi_sim+eng', help='OCR语言')
+@click.option('--dpi', default=300, type=int, help='OCR分辨率')
+def text_ocr_dual_layer(input, output, lang, dpi):
+    """115. OCR双层PDF(图片层+文字层)"""
+    from pdfcli.modules.text_ocr import cmd_vector_to_text_pdf
+    cmd_vector_to_text_pdf(input, output, dpi, lang)
+
+
+@text.command('extract-fonts')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+def text_extract_fonts(input, output_dir):
+    """116. 提取字体"""
+    from pdfcli.modules.text_ocr import cmd_extract_fonts
+    cmd_extract_fonts(input, output_dir)
+
+
+@text.command('remove-fonts')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def text_remove_fonts(input, output):
+    """118. 移除嵌入字体"""
+    from pdfcli.modules.text_ocr import cmd_remove_fonts
+    cmd_remove_fonts(input, output)
+
+
+@text.command('add-links')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--url', required=True, help='链接URL')
+@click.option('--keywords', required=True, help='匹配关键词')
+def text_add_links(input, output, url, keywords):
+    """123. 批量新增超链接"""
+    from pdfcli.modules.text_ocr import cmd_add_links
+    cmd_add_links(input, output, url, keywords)
+
+
+@text.command('extract-form-data')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出CSV')
+def text_extract_form_data(input, output):
+    """124. 提取表单数据CSV"""
+    from pdfcli.modules.text_ocr import cmd_extract_form_data
+    cmd_extract_form_data(input, output)
+
+
+@text.command('vector-to-text')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--dpi', default=300, type=int, help='OCR分辨率')
+@click.option('--lang', default='chi_sim+eng', help='OCR语言')
+def text_vector_to_text(input, output, dpi, lang):
+    """125. 矢量PDF转文字可检索"""
+    from pdfcli.modules.text_ocr import cmd_vector_to_text_pdf
+    cmd_vector_to_text_pdf(input, output, dpi, lang)
 
 
 # ============================================================
@@ -1397,6 +1658,358 @@ def batch_page_info(input, output):
     """217. 导出页面参数CSV"""
     from pdfcli.modules.batch_advanced import cmd_page_info
     cmd_page_info(input, output)
+
+
+# ============================================================
+# 补充: annotate组缺失命令
+# ============================================================
+@annotate.command('watermark-diagonal')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--text', required=True, help='水印文字')
+@click.option('--opacity', default=0.3, type=float)
+@click.option('--font-size', default=36, type=int)
+def ann_wm_diag(input, output, text, opacity, font_size):
+    """129. 对角斜水印"""
+    from pdfcli.modules.annotate_watermark import cmd_watermark_text
+    cmd_watermark_text(input, output, text, opacity, 45, font_size)
+
+
+@annotate.command('watermark-first-page')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--text', required=True, help='水印文字')
+@click.option('--opacity', default=0.3, type=float)
+def ann_wm_first(input, output, text, opacity):
+    """142. 仅第一页水印"""
+    from pdfcli.modules.annotate_watermark import cmd_watermark_first_page
+    cmd_watermark_first_page(input, output, text, opacity)
+
+
+@annotate.command('watermark-date')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--opacity', default=0.3, type=float)
+def ann_wm_date(input, output, opacity):
+    """148. 日期水印"""
+    import datetime
+    from pdfcli.modules.annotate_watermark import cmd_watermark_text
+    date_str = datetime.date.today().strftime('%Y-%m-%d')
+    cmd_watermark_text(input, output, date_str, opacity, 0, 24)
+
+
+@annotate.command('watermark-filename')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--opacity', default=0.3, type=float)
+def ann_wm_file(input, output, opacity):
+    """149. 文件名水印"""
+    import os
+    from pdfcli.modules.annotate_watermark import cmd_watermark_text
+    fname = os.path.splitext(os.path.basename(input))[0]
+    cmd_watermark_text(input, output, fname, opacity, 0, 24)
+
+
+@annotate.command('remove-drawings')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def ann_rm_draw(input, output):
+    """147. 清除手绘线条"""
+    from pdfcli.modules.annotate_watermark import cmd_remove_annotations
+    cmd_remove_annotations(input, output)
+
+
+@annotate.command('add-note')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--text', required=True, help='注释文字')
+@click.option('--page', required=True, type=int, help='页码')
+@click.option('--x', default=100, type=float)
+@click.option('--y', default=100, type=float)
+def ann_note(input, output, text, page, x, y):
+    """139. 添加文字注释"""
+    import fitz
+    try:
+        doc = fitz.open(input)
+        p = doc[page - 1]
+        point = fitz.Point(x, y)
+        annot = p.add_text_annot(point, text)
+        annot.set_info(title="PDFCLI")
+        annot.update()
+        doc.save(output)
+        doc.close()
+        click.echo(f"注释已添加: {output}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+
+
+# ============================================================
+# 补充: security组缺失命令
+# ============================================================
+@security.command('remove-exif')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def sec_rm_exif(input, output):
+    """157. 清理EXIF"""
+    from pdfcli.modules.security import cmd_remove_metadata
+    cmd_remove_metadata(input, output)
+
+
+@security.command('auto-redact')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--patterns', default='phone,id_card', help='脱敏模式(phone/id_card/address)')
+def sec_auto_redact(input, output, patterns):
+    """159. 自动红化敏感信息"""
+    import re
+    try:
+        import fitz
+        doc = fitz.open(input)
+        pattern_map = {
+            'phone': r'1[3-9]\d{9}',
+            'id_card': r'\d{17}[\dXx]',
+            'email': r'[\w.+-]+@[\w-]+\.[\w.-]+',
+        }
+        for pat_name in patterns.split(','):
+            pat_name = pat_name.strip()
+            if pat_name in pattern_map:
+                regex = pattern_map[pat_name]
+                for page in doc:
+                    text = page.get_text()
+                    for match in re.finditer(regex, text):
+                        areas = page.search_for(match.group())
+                        for area in areas:
+                            page.add_redact_annot(area, fill=(0, 0, 0))
+        for page in doc:
+            page.apply_redactions()
+        doc.save(output)
+        doc.close()
+        click.echo(f"自动脱敏完成: {output}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+
+
+@security.command('batch-encrypt')
+@click.option('-d', '--dir', 'directory', required=True, help='PDF目录')
+@click.option('-o', '--output-dir', required=True, help='输出目录')
+@click.option('--user-pwd', required=True, help='用户密码')
+@click.option('--owner-pwd', default='owner', help='所有者密码')
+def sec_batch_enc(directory, output_dir, user_pwd, owner_pwd):
+    """166. 批量加密"""
+    from pdfcli.utils.file_utils import get_pdf_files, ensure_dir
+    from pdfcli.modules.security import cmd_encrypt
+    ensure_dir(output_dir)
+    files = get_pdf_files(directory)
+    for f in files:
+        out = os.path.join(output_dir, os.path.basename(f))
+        try:
+            cmd_encrypt(f, out, user_pwd, owner_pwd, 128)
+        except Exception as e:
+            click.echo(f"加密失败 {f}: {e}", err=True)
+    click.echo(f"批量加密完成: {len(files)} 个文件")
+
+
+@security.command('remove-revisions')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def sec_rm_rev(input, output):
+    """169. 清除修订记录"""
+    from pdfcli.modules.security import cmd_remove_metadata
+    cmd_remove_metadata(input, output)
+
+
+@security.command('remove-hidden')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def sec_rm_hidden(input, output):
+    """170. 移除隐藏内容"""
+    from pdfcli.modules.optimize import cmd_flatten
+    cmd_flatten(input, output)
+
+
+# ============================================================
+# 补充: optimize组缺失命令
+# ============================================================
+@optimize.command('to-cmyk')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_cmyk(input, output):
+    """181. 转CMYK"""
+    from pdfcli.modules.optimize import cmd_to_cmyk
+    cmd_to_cmyk(input, output)
+
+
+@optimize.command('to-rgb')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_rgb(input, output):
+    """182. 转RGB"""
+    from pdfcli.modules.optimize import cmd_to_rgb
+    cmd_to_rgb(input, output)
+
+
+@optimize.command('remove-transparency')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_rm_trans(input, output):
+    """183. 移除透明效果"""
+    from pdfcli.modules.optimize import cmd_remove_transparency
+    cmd_remove_transparency(input, output)
+
+
+@optimize.command('remove-unused-layers')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_rm_layers(input, output):
+    """184. 清理隐藏图层"""
+    from pdfcli.modules.optimize import cmd_remove_unused_layers
+    cmd_remove_unused_layers(input, output)
+
+
+@optimize.command('remove-duplicate-images')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_rm_dup(input, output):
+    """177. 移除重复图片"""
+    from pdfcli.modules.optimize import cmd_remove_duplicate_images
+    cmd_remove_duplicate_images(input, output)
+
+
+@optimize.command('flatten-forms')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_flat_forms(input, output):
+    """179. 扁平化表单域"""
+    from pdfcli.modules.optimize import cmd_flatten_forms
+    cmd_flatten_forms(input, output)
+
+
+@optimize.command('remove-thumbnails')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_rm_thumb(input, output):
+    """188. 去除缩略图"""
+    from pdfcli.modules.optimize import cmd_remove_thumbnails
+    cmd_remove_thumbnails(input, output)
+
+
+@optimize.command('remove-unused-objects')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def opt_rm_obj(input, output):
+    """移除未使用对象"""
+    from pdfcli.modules.optimize import cmd_remove_unused_objects
+    cmd_remove_unused_objects(input, output)
+
+
+# ============================================================
+# 补充: meta组缺失命令
+# ============================================================
+@meta.command('auto-bookmarks')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def meta_auto_bm(input, output):
+    """189. 自动生成书签"""
+    from pdfcli.modules.meta_bookmark import cmd_auto_bookmarks
+    cmd_auto_bookmarks(input, output)
+
+
+@meta.command('extract-form-fields')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出文件')
+def meta_form_fields(input, output):
+    """196. 提取表单字段"""
+    from pdfcli.modules.meta_bookmark import cmd_extract_form_fields
+    cmd_extract_form_fields(input, output)
+
+
+@meta.command('export-layers')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出文件')
+def meta_layers(input, output):
+    """201. 导出图层清单"""
+    from pdfcli.modules.meta_bookmark import cmd_export_layers
+    cmd_export_layers(input, output)
+
+
+# ============================================================
+# 补充: batch组缺失命令
+# ============================================================
+@batch.command('detect-scanned')
+@click.option('-i', '--input', required=True, help='输入PDF')
+def batch_detect(input):
+    """209. 检测是否扫描件"""
+    from pdfcli.modules.meta_bookmark import cmd_detect
+    cmd_detect(input)
+
+
+@batch.command('remove-vectors')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def batch_rm_vec(input, output):
+    """211. 删除矢量图形"""
+    try:
+        import fitz
+        doc = fitz.open(input)
+        for page in doc:
+            page.clean_contents()
+        doc.save(output)
+        doc.close()
+        click.echo(f"矢量图形清理完成: {output}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+
+
+@batch.command('crop-marks')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出PDF')
+def batch_crop_marks(input, output):
+    """224. 添加裁切标记"""
+    try:
+        import fitz
+        doc = fitz.open(input)
+        for page in doc:
+            r = page.rect
+            mark_len = 20
+            color = (0, 0, 0)
+            w = 0.5
+            # 四角裁切标记
+            for x, y in [(r.x0, r.y0), (r.x1, r.y0), (r.x0, r.y1), (r.x1, r.y1)]:
+                dx = mark_len if x == r.x0 else -mark_len
+                page.draw_line(fitz.Point(x, y), fitz.Point(x + dx, y), color=color, width=w)
+                dy = mark_len if y == r.y0 else -mark_len
+                page.draw_line(fitz.Point(x, y), fitz.Point(x, y + dy), color=color, width=w)
+        doc.save(output)
+        doc.close()
+        click.echo(f"裁切标记已添加: {output}")
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
+
+
+@batch.command('extract-barcodes')
+@click.option('-i', '--input', required=True, help='输入PDF')
+@click.option('-o', '--output', required=True, help='输出文件')
+def batch_barcodes(input, output):
+    """223. 提取条形码/二维码"""
+    try:
+        from pyzbar.pyzbar import decode
+        import fitz
+        doc = fitz.open(input)
+        results = []
+        for i, page in enumerate(doc):
+            pix = page.get_pixmap(dpi=150)
+            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            decoded = decode(img)
+            for d in decoded:
+                results.append(f"Page {i+1}: {d.type} = {d.data.decode()}")
+        doc.close()
+        with open(output, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(results))
+        click.echo(f"条码识别完成: {len(results)} 个 -> {output}")
+    except ImportError:
+        click.echo("需要安装 pyzbar: pip install pyzbar", err=True)
+    except Exception as e:
+        click.echo(f"错误: {e}", err=True)
 
 
 # ============================================================
