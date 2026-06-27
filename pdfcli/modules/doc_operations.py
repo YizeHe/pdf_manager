@@ -1021,8 +1021,11 @@ def cmd_insert_separator(input_path, output, after):
     try:
         doc = fitz.open(input_path)
         total = len(doc)
-        # after为页码列表（1-based），表示在这些页之后插入分隔页
-        after_indices = set(parse_page_range(after, total))
+        # after为页码列表（1-based），转为0-based索引集合
+        if isinstance(after, str):
+            after_indices = set(parse_page_range(after, total))
+        else:
+            after_indices = set(int(p) - 1 for p in after if 1 <= int(p) <= total)
 
         new_doc = fitz.open()
         for i in range(total):

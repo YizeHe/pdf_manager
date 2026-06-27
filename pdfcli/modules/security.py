@@ -240,8 +240,11 @@ def cmd_remove_metadata(input_path, output):
                 del pdf.Root['/Metadata']
                 click.echo("  已移除 /Metadata")
 
-            # 清空自定义元数据字段
-            pdf.docinfo = {}
+            # 清空docinfo中的所有字段
+            if hasattr(pdf, 'docinfo') and pdf.docinfo is not None:
+                keys_to_delete = list(pdf.docinfo.keys())
+                for key in keys_to_delete:
+                    del pdf.docinfo[key]
 
             # 保存时不保留增量更新
             pdf.save(output, linearize=True)

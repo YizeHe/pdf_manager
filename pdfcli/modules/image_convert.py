@@ -99,9 +99,10 @@ def cmd_export_tiff(input_path, output_dir, dpi=150):
         doc = fitz.open(input_path)
         ensure_dir(output_dir)
         base_name = os.path.splitext(os.path.basename(input_path))[0]
+        total = doc.page_count
 
-        for page_num in range(1, doc.page_count + 1):
-            page = doc[page_num - 1]  # 1-based转0-based
+        for page_num in range(1, total + 1):
+            page = doc[page_num - 1]
             pix = _render_page_to_pixmap(page, dpi=dpi)
             pil_img = _pixmap_to_pil(pix)
             output_path = os.path.join(output_dir, f"{base_name}_page_{page_num}.tiff")
@@ -109,7 +110,7 @@ def cmd_export_tiff(input_path, output_dir, dpi=150):
             click.echo(f"导出TIFF: {output_path}")
 
         doc.close()
-        click.echo(f"共导出 {doc.page_count} 个TIFF文件")
+        click.echo(f"共导出 {total} 个TIFF文件")
     except Exception as e:
         click.echo(f"导出TIFF失败: {e}", err=True)
         raise
@@ -121,9 +122,10 @@ def cmd_export_webp(input_path, output_dir, quality=80):
         doc = fitz.open(input_path)
         ensure_dir(output_dir)
         base_name = os.path.splitext(os.path.basename(input_path))[0]
+        total = doc.page_count
 
-        for page_num in range(1, doc.page_count + 1):
-            page = doc[page_num - 1]  # 1-based转0-based
+        for page_num in range(1, total + 1):
+            page = doc[page_num - 1]
             pix = _render_page_to_pixmap(page, dpi=150)
             pil_img = _pixmap_to_pil(pix)
             output_path = os.path.join(output_dir, f"{base_name}_page_{page_num}.webp")
@@ -131,7 +133,7 @@ def cmd_export_webp(input_path, output_dir, quality=80):
             click.echo(f"导出WebP: {output_path}")
 
         doc.close()
-        click.echo(f"共导出 {doc.page_count} 个WebP文件")
+        click.echo(f"共导出 {total} 个WebP文件")
     except Exception as e:
         click.echo(f"导出WebP失败: {e}", err=True)
         raise
@@ -168,9 +170,10 @@ def cmd_export_thumbnail(input_path, output_dir, max_size=200):
         doc = fitz.open(input_path)
         ensure_dir(output_dir)
         base_name = os.path.splitext(os.path.basename(input_path))[0]
+        total = doc.page_count
 
-        for page_num in range(1, doc.page_count + 1):
-            page = doc[page_num - 1]  # 1-based转0-based
+        for page_num in range(1, total + 1):
+            page = doc[page_num - 1]
             pix = _render_page_to_pixmap(page, dpi=72)
             pil_img = _pixmap_to_pil(pix)
 
@@ -182,7 +185,7 @@ def cmd_export_thumbnail(input_path, output_dir, max_size=200):
             click.echo(f"导出缩略图: {output_path}")
 
         doc.close()
-        click.echo(f"共导出 {doc.page_count} 个缩略图")
+        click.echo(f"共导出 {total} 个缩略图")
     except Exception as e:
         click.echo(f"导出缩略图失败: {e}", err=True)
         raise

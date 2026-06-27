@@ -1084,14 +1084,15 @@ def sec_decrypt(input, output, password):
 @security.command('set-permissions')
 @click.option('-i', '--input', required=True, help='输入PDF')
 @click.option('-o', '--output', required=True, help='输出PDF')
+@click.option('--owner-pwd', default='owner', help='所有者密码')
 @click.option('--no-print', is_flag=True, help='禁止打印')
 @click.option('--no-copy', is_flag=True, help='禁止复制')
 @click.option('--no-edit', is_flag=True, help='禁止编辑')
 @click.option('--no-extract', is_flag=True, help='禁止提取图片')
-def sec_permissions(input, output, no_print, no_copy, no_edit, no_extract):
+def sec_permissions(input, output, owner_pwd, no_print, no_copy, no_edit, no_extract):
     """154/155. 设置权限"""
     from pdfcli.modules.security import cmd_set_permissions
-    cmd_set_permissions(input, output, no_print, no_copy, no_edit, no_extract)
+    cmd_set_permissions(input, output, owner_pwd, no_print, no_copy, no_edit, no_extract)
 
 
 @security.command('remove-metadata')
@@ -1139,7 +1140,7 @@ def sec_verify_sign(input):
 @click.option('-o', '--output', required=True, help='输出PDF')
 def sec_flatten(input, output):
     """178. 扁平化PDF"""
-    from pdfcli.modules.security import cmd_flatten
+    from pdfcli.modules.optimize import cmd_flatten
     cmd_flatten(input, output)
 
 

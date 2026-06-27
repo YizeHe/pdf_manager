@@ -258,9 +258,14 @@ def cmd_remove_watermark(input: str, output: str):
 # =============================================================================
 
 def cmd_header(input: str, output: str, text: str,
-               font_size: int = 10, margin_top: float = 30):
+               font_size: int = 10, margin_top=30):
     """添加页眉 - 支持变量 {page}, {date}, {file}"""
     try:
+        # 解析margin_top，支持带单位字符串
+        if isinstance(margin_top, str):
+            margin_top = parse_length(margin_top)
+        else:
+            margin_top = float(margin_top)
         doc = fitz.open(input)
         file_name = os.path.basename(input)
 
