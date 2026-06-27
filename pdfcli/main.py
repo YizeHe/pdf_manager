@@ -1064,7 +1064,7 @@ def security():
 @click.option('-o', '--output', required=True, help='输出PDF')
 @click.option('--user-pwd', default=None, help='用户密码(打开密码)')
 @click.option('--owner-pwd', default=None, help='所有者密码(编辑密码)')
-@click.option('--key-length', default=128, type=click.Choice(['128', '256']), help='加密强度')
+@click.option('--key-length', default='128', type=click.Choice(['128', '256']), help='加密强度')
 def sec_encrypt(input, output, user_pwd, owner_pwd, key_length):
     """151/152/167. 加密PDF"""
     from pdfcli.modules.security import cmd_encrypt

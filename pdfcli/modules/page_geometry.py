@@ -1,9 +1,11 @@
 """模块二：页面几何裁剪/尺寸/旋转/边距控制（41项功能）"""
 import os
 import sys
+import io
 import math
 import fitz  # PyMuPDF
 import pikepdf
+from PIL import Image
 from typing import List, Optional, Tuple
 from pdfcli.utils.unit_utils import parse_length, parse_angle, cm_to_pt, mm_to_pt
 from pdfcli.utils.file_utils import ensure_dir
@@ -391,8 +393,8 @@ def cmd_rotate_all(input_path, output_path, angle):
             doc.save(output_path)
             doc.close()
         else:
-            # 任意角度：用变换矩阵重建页面
-            src = doc
+            # 任意角度：渲染为图片后旋转
+            src = fitz.open(input_path)
             dst = fitz.open()
             for page in src:
                 r = page.rect
@@ -402,10 +404,12 @@ def cmd_rotate_all(input_path, output_path, angle):
                 new_w = r.width * cos_a + r.height * sin_a
                 new_h = r.width * sin_a + r.height * cos_a
                 new_page = dst.new_page(width=new_w, height=new_h)
-                mat = fitz.Matrix(1, 1).prerotate(angle)
-                new_page.show_pdf_page(
-                    fitz.Rect(0, 0, new_w, new_h), src, page.number, mat=mat,
-                )
+                pix = page.get_pixmap(dpi=150)
+                img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+                img_rot = img.rotate(-angle, expand=True, fillcolor=(255, 255, 255))
+                buf = io.BytesIO()
+                img_rot.save(buf, format="PNG")
+                new_page.insert_image(new_page.rect, stream=buf.getvalue(), overlay=True)
             src.close()
             dst.save(output_path)
             dst.close()
@@ -420,20 +424,24 @@ def cmd_rotate_all(input_path, output_path, angle):
 # 11. cmd_flip - 页面翻转
 # ============================================================
 def cmd_flip(input_path, output_path, direction):
-    """页面翻转(horizontal/vertical)，用transform矩阵实现"""
+    """页面翻转(horizontal/vertical)"""
     try:
         src = fitz.open(input_path)
         dst = fitz.open()
         for page in src:
             r = page.rect
             new_page = dst.new_page(width=r.width, height=r.height)
+            pix = page.get_pixmap(dpi=150)
+            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
             if direction == 'horizontal':
-                mat = fitz.Matrix(-1, 0, 0, 1, r.width, 0)
+                img_flipped = img.transpose(Image.FLIP_LEFT_RIGHT)
             elif direction == 'vertical':
-                mat = fitz.Matrix(1, 0, 0, -1, 0, r.height)
+                img_flipped = img.transpose(Image.FLIP_TOP_BOTTOM)
             else:
                 raise ValueError(f"无效方向: {direction}，应为 horizontal/vertical")
-            new_page.show_pdf_page(new_page.rect, src, page.number, mat=mat)
+            buf = io.BytesIO()
+            img_flipped.save(buf, format="PNG")
+            new_page.insert_image(new_page.rect, stream=buf.getvalue(), overlay=True)
         src.close()
         dst.save(output_path)
         dst.close()
@@ -516,14 +524,25 @@ def cmd_scale(input_path, output_path, percent):
         s = float(percent) / 100.0
         if s < 0.5 or s > 3.0:
             click.echo("警告: 缩放比例建议在50%-300%之间")
+        doc = fitz.open(input_path)
+        for page in doc:
+            r = page.rect
+            nw, nh = r.width * s, r.height * s
+            # 通过修改mediabox和contents实现缩放
+            page.set_mediabox(fitz.Rect(0, 0, nw, nh))
+            # 在contents前插入缩放变换
+            # 使用show_pdf_page的方式：先创建新文档
+        # 使用图片渲染方式实现缩放
         src = fitz.open(input_path)
         dst = fitz.open()
         for page in src:
             r = page.rect
             nw, nh = r.width * s, r.height * s
             new_page = dst.new_page(width=nw, height=nh)
-            mat = fitz.Matrix(s, s)
-            new_page.show_pdf_page(new_page.rect, src, page.number, mat=mat)
+            # 渲染源页面为图片，然后插入到新页面
+            pix = page.get_pixmap(dpi=150)
+            img_data = pix.tobytes("png")
+            new_page.insert_image(new_page.rect, stream=img_data, overlay=True)
         src.close()
         dst.save(output_path)
         dst.close()
@@ -661,9 +680,16 @@ def cmd_shrink_center(input_path, output_path, percent):
             ox = (r.width - cw) / 2
             oy = (r.height - ch) / 2
             new_page = dst.new_page(width=r.width, height=r.height)
+            # 渲染并缩放
+            pix = page.get_pixmap(dpi=150)
+            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            new_w = int(pix.width * s)
+            new_h = int(pix.height * s)
+            img_small = img.resize((new_w, new_h), Image.LANCZOS)
+            buf = io.BytesIO()
+            img_small.save(buf, format="PNG")
             target = fitz.Rect(ox, oy, ox + cw, oy + ch)
-            mat = fitz.Matrix(s, s)
-            new_page.show_pdf_page(target, src, page.number, mat=mat)
+            new_page.insert_image(target, stream=buf.getvalue(), overlay=True)
         src.close()
         dst.save(output_path)
         dst.close()

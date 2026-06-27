@@ -44,17 +44,21 @@ def cmd_export_png(input_path, output_dir, dpi=150, pages=None):
         base_name = os.path.splitext(os.path.basename(input_path))[0]
 
         if pages is None:
-            pages = list(range(1, doc.page_count + 1))
+            page_indices = list(range(doc.page_count))
+        elif isinstance(pages, str):
+            page_indices = parse_page_range(pages, doc.page_count)
+        else:
+            page_indices = [p - 1 for p in pages]
 
-        for page_num in pages:
-            page = doc[page_num - 1]  # 1-based转0-based
+        for idx in page_indices:
+            page = doc[idx]
             pix = _render_page_to_pixmap(page, dpi=dpi)
-            output_path = os.path.join(output_dir, f"{base_name}_page_{page_num}.png")
+            output_path = os.path.join(output_dir, f"{base_name}_page_{idx+1}.png")
             pix.save(output_path)
             click.echo(f"导出PNG: {output_path}")
 
         doc.close()
-        click.echo(f"共导出 {len(pages)} 个PNG文件")
+        click.echo(f"共导出 {len(page_indices)} 个PNG文件")
     except Exception as e:
         click.echo(f"导出PNG失败: {e}", err=True)
         raise
@@ -68,18 +72,22 @@ def cmd_export_jpg(input_path, output_dir, quality=85, dpi=150, pages=None):
         base_name = os.path.splitext(os.path.basename(input_path))[0]
 
         if pages is None:
-            pages = list(range(1, doc.page_count + 1))
+            page_indices = list(range(doc.page_count))
+        elif isinstance(pages, str):
+            page_indices = parse_page_range(pages, doc.page_count)
+        else:
+            page_indices = [p - 1 for p in pages]
 
-        for page_num in pages:
-            page = doc[page_num - 1]  # 1-based转0-based
+        for idx in page_indices:
+            page = doc[idx]
             pix = _render_page_to_pixmap(page, dpi=dpi)
             pil_img = _pixmap_to_pil(pix)
-            output_path = os.path.join(output_dir, f"{base_name}_page_{page_num}.jpg")
+            output_path = os.path.join(output_dir, f"{base_name}_page_{idx+1}.jpg")
             _save_image(pil_img, output_path, format='JPEG', quality=quality)
             click.echo(f"导出JPG: {output_path}")
 
         doc.close()
-        click.echo(f"共导出 {len(pages)} 个JPG文件")
+        click.echo(f"共导出 {len(page_indices)} 个JPG文件")
     except Exception as e:
         click.echo(f"导出JPG失败: {e}", err=True)
         raise

@@ -63,111 +63,65 @@ def hex_to_rgb(hex_str: str) -> Tuple[float, float, float]:
 def cmd_watermark_text(input: str, output: str, text: str,
                        opacity: float = 0.3, angle: float = 45,
                        font_size: int = 36, color: str = 'gray'):
-    """文字水印 - 铺满整个页面"""
+    """文字水印 - 铺满整个页面，支持任意角度旋转"""
     try:
+        import math
         doc = fitz.open(input)
         col = parse_color(color)
 
         for page in doc:
             rect = page.rect
-            # 透明overlay
-            shape = page.new_shape()
+            page_w, page_h = rect.width, rect.height
 
-            # 计算水印文字的间距
-            text_width = len(text) * font_size * 0.5
-            text_height = font_size * 1.5
-
-            # 扩大范围以覆盖旋转后的空白
-            margin = max(rect.width, rect.height) * 0.5
-
-            # 铺满整个页面
-            y = -margin
-            while y < rect.height + margin:
-                x = -margin
-                while x < rect.width + margin:
-                    # 插入文字
-                    point = fitz.Point(x, y)
-                    page.insert_text(
-                        point, text,
-                        fontsize=font_size,
-                        color=col,
-                        overlay=True,
-                        rotate=angle
-                    )
-                    x += text_width + 50
-                y += text_height + 30
-
-            # 设置透明度（通过图形状态）
-            # 使用annot实现透明度
-            # 先用shape方式重新绘制带透明度的水印
-            # PyMuPDF不直接支持insert_text的opacity，需要用annot
-
-        # 使用另一种方法：创建带透明度的文字annot
-        doc2 = fitz.open(input)
-        for page_num in range(len(doc2)):
-            page = doc2[page_num]
-            rect = page.rect
-            # 直接使用insert_text with opacity via text writer
-            tw = fitz.TextWriter(page.rect)
-            font = fitz.Font("helv")
-
-            text_width = len(text) * font_size * 0.6
-            text_height = font_size * 2
-
-            y = -rect.height * 0.3
-            while y < rect.height * 1.3:
-                x = -rect.width * 0.3
-                while x < rect.width * 1.3:
-                    # 通过annot实现透明度
-                    point = fitz.Point(x, y)
-                    annot = page.add_text_annot(point, "")
-                    annot.set_opacity(opacity)
-                    annot.delete()  # 删除annot但保留效果
-                    page.insert_text(
-                        point, text,
-                        fontsize=font_size,
-                        color=col,
-                        rotate=angle,
-                        overlay=True
-                    )
-                    x += text_width + 30
-                y += text_height
-
-        doc.close()
-
-        # 最终输出 - 使用带透明度的方式
-        doc = fitz.open(input)
-        for page in doc:
-            rect = page.rect
-            # 使用stamp方式添加透明水印
-            # 创建临时PDF作为水印
+            # 创建水印PDF（支持透明度和任意角度）
             wdoc = fitz.open()
-            wpage = wdoc.new_page(width=rect.width, height=rect.height)
+            wpage = wdoc.new_page(width=page_w, height=page_h)
 
-            tw = fitz.TextWriter(fitz.Rect(0, 0, rect.width, rect.height))
             font = fitz.Font("helv")
-
             text_width = font.text_length(text, fontsize=font_size)
             text_height = font_size * 2
 
-            y = -text_height
-            while y < rect.height + text_height:
-                x = -text_width
-                while x < rect.width + text_width:
-                    # 旋转后写入
-                    origin = fitz.Point(x, y)
+            # 计算旋转后文字的行间距和列间距
+            rad = math.radians(angle)
+            col_step_x = text_width + 40
+            col_step_y = text_height + 20
+            # 考虑旋转后的实际占用空间
+            dx = col_step_x * math.cos(rad)
+            dy = col_step_x * math.sin(rad)
+
+            # 铺满范围（扩大以覆盖旋转空白）
+            margin = max(page_w, page_h) * 0.5
+            y_start = -margin
+            y_end = page_h + margin
+            x_start = -margin
+            x_end = page_w + margin
+
+            y = y_start
+            row = 0
+            while y < y_end:
+                x = x_start
+                while x < x_end:
+                    # 计算旋转后文字的基线位置
+                    px = x + (-dy * 0)  # 基线偏移
+                    py = y
+                    # 使用TextWriter的morph进行旋转
+                    origin = fitz.Point(px, py)
+                    tw = fitz.TextWriter(fitz.Rect(0, 0, page_w, page_h))
                     tw.append(origin, text, font=font, fontsize=font_size)
-                    x += text_width + 60
-                y += text_height + 20
+                    # morph: 以origin为中心旋转angle度
+                    tw.write_text(wpage, color=col, opacity=opacity, overlay=True,
+                                  morph=(origin, fitz.Matrix(angle)))
+                    x += col_step_x
+                y += col_step_y
+                row += 1
 
-            # 设置颜色和透明度
-            tw.write_text(wpage, color=col, opacity=opacity, overlay=True)
-
-            # 将水印页面作为图片覆盖到原文档
+            # 将水印页面渲染为带透明通道的图片
             pix = wpage.get_pixmap(alpha=True)
             img_data = pix.tobytes("png")
-            page.insert_image(rect, stream=img_data, overlay=True)
             wdoc.close()
+
+            # 覆盖到原文档页面
+            page.insert_image(rect, stream=img_data, overlay=True)
 
         ensure_dir(os.path.dirname(output) if os.path.dirname(output) else '.')
         doc.save(output)
