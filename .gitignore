@@ -27,3 +27,5 @@ Thumbs.db
 test_output/
 output/
 *.log
+pdf-test/
+pdf-test-all/
